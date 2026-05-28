@@ -1,0 +1,9 @@
+venv/
+checkpoints/
+roms/
+*.gba
+*.sav
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
