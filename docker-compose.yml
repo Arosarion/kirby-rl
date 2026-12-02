@@ -1,8 +1,0 @@
-version: '3.8'
-services:
-  kirby-rl:
-    build: .
-    volumes:
-      - .:/app
-    environment:
-      - PYTHONPATH=/mgba/build/python/lib.linux-aarch64-cpython-310

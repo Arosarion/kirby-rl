@@ -1,4 +1,3 @@
-from pygba import PyGBA, PyGBAEnv
 from envs.kirby_env import KirbyNightmareLand, ACTIONS
 
 ROM_PATH = "/Users/armandorosarion/Developer/kirby-rl/roms/Kirby - Nightmare in Dreamland (U) [!].gba"
