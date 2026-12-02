@@ -1,4 +1,4 @@
-cached-property==2.0.1
+ached-property==2.0.1
 cffi==2.0.0
 cloudpickle==3.1.2
 Farama-Notifications==0.0.6
