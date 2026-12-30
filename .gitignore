@@ -7,3 +7,10 @@ __pycache__/
 *.pyc
 .DS_Store
 .idea/
+*.state
+integrations/_nav_shots/
+tb_logs/
+scripts/_x_shots/
+scripts/_nav_shots/
+*.state
+*.bak

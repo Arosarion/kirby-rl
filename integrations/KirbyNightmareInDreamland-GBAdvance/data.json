@@ -1,0 +1,16 @@
+{
+  "info": {
+    "hp": {
+      "address": 33576328,
+      "type": "|u1"
+    },
+    "lives": {
+      "address": 33586504,
+      "type": "|u1"
+    },
+    "x": {
+      "address": 33576376,
+      "type": "<u2"
+    }
+  }
+}

@@ -1,80 +1,29 @@
-import numpy as np
-from pygba import GameWrapper, PyGBA
-from memory.addresses import HP, LIVES, X_POS
+import os
+import stable_retro as retro
+from gymnasium.wrappers import (
+    GrayscaleObservation,
+    ResizeObservation,
+    FrameStackObservation,
+)
+from .reward import KirbyRewardCalculator
+from .frame_skip import StochasticFrameSkip
+from .discretizer import KirbyDiscretizer
 
-# Action space
-ACTIONS = [
-    [],
-    ['right'], # right movement
-    ['left'], # left movement
-    ['up'], # fly/open doors
-    ['a'], # jump/fly
-    ['b'], # suck/attack
-    ['right', 'a'], # jump right
-    ['right', 'b'], # attack right
-    ['left', 'a'], # jump left
-]
+ROOT = os.environ.get("KIRBY_INTEGRATIONS", "/Users/armandorosarion/Developer/kirby-rl/integrations")
+GAME = "KirbyNightmareInDreamland-GBAdvance"
+STATE = "Level1Start.state"
 
+retro.data.add_custom_integration(ROOT)
 
-class KirbyNightmareLand(GameWrapper):
-    def __init__(
-            self,
-            hp_loss_penalty: float = 1.0,
-            death_penalty: float = 5.0,
-            progress_reward: float = 0.1,
-    ):
-        self.hp_loss_penalty = hp_loss_penalty
-        self.death_penalty = death_penalty
-        self.progress_reward = progress_reward
-
-        self._prev_hp = 48
-        self._prev_lives = 2
-        self._prev_x = 0
-        self._max_x = 0
-        self._prev_reward = 0.0
-
-    def reward(self, gba: PyGBA, observation):
-        # read current state from memory
-        hp = gba.memory.read_u8(HP)
-        lives = gba.memory.read_u8(LIVES)
-        x = gba.memory.read_u16(X_POS)
-
-        reward = 0.0
-
-        # reward from moving right
-        if x > self._max_x:
-            reward += (x - self._max_x) * self.progress_reward
-            self._max_x = x
-
-        # penalty for taking damage
-        if hp < self._prev_hp:
-            reward -= (self._prev_hp - hp) * self.hp_loss_penalty
-
-        # penalty for dying
-        if lives < self._prev_lives:
-            reward -= self.death_penalty
-
-        self._prev_hp = hp
-        self._prev_lives = lives
-        self._prev_x = x
-
-        return reward
-
-    def reset(self, gba: PyGBA):
-        self._prev_hp = 48
-        self._prev_lives = 2
-        self._prev_x = 0
-        self._max_x = 0
-        self._prev_reward = 0.0
-
-    def is_done(self, gba: PyGBA):
-        lives = gba.memory.read_u8(LIVES)
-        return lives == 0
-
-    def info(self, gba: PyGBA, observation):
-        return {
-            "hp": gba.memory.read_u8(HP),
-            "lives": gba.memory.read_u8(LIVES),
-            "x_pos": gba.memory.read_u16(X_POS),
-            "max_x": self._max_x,
-        }
+def make_kirby(state=STATE, render_mode=None):
+    """" Building one fully-wrapped kirby env"""
+    retro.data.add_custom_integration(ROOT)
+    env = retro.make(GAME, state=state, inttype=retro.data.Integrations.ALL,
+                     render_mode=render_mode)
+    env = KirbyDiscretizer(env)
+    env = StochasticFrameSkip(env, n=4, stickprob=0.25)
+    env = KirbyRewardCalculator(env)
+    env = GrayscaleObservation(env, keep_dim=False)
+    env = ResizeObservation(env, (84, 84))
+    env = FrameStackObservation(env, 4)
+    return env
